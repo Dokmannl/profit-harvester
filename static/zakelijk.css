@@ -133,7 +133,7 @@ input, select, textarea { border-radius: 8px !important; }
   #kaartReserve { display: block !important; }
   #kaartReserve .ph-naarpagina { display: none; }
   #kaartReserve .ph-reservekop { margin-bottom: 6px !important; justify-content: flex-start !important; gap: 0 !important; }
-  #kaartReserve .ph-volgende { font-size: 0.75rem; margin-top: 3px; gap: 4px; }
+  #kaartReserve .ph-volgende { font-size: 0.75rem; margin-top: 3px; gap: 2px 4px; flex-wrap: wrap; min-width: 0; }
   #grafiekNu { display: none; }
   .grafiekkaart { padding: 14px 12px 10px !important; }
   .bereik { padding: 3px !important; }
