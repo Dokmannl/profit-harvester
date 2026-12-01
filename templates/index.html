@@ -823,12 +823,12 @@ a.reservekaart:hover { border-color: rgba(247,147,26,.55); }
       <div class="bij" id="cashBij" hidden></div>
       <div class="bij" id="cashBijDalpot" hidden></div>
     </div>
-    <a class="kaart" id="kaartBelegd" href="/potten" title="Naar de Potten-pagina">
-      <div class="etiket"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3,13 12,18 21,13"/></svg>Potten</div>
+    {% if potten_aan|default(true) %}<a class="kaart" id="kaartBelegd" href="/potten" title="Naar de Potten-pagina">{% else %}<div class="kaart" id="kaartBelegd">{% endif %}
+      <div class="etiket"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3,13 12,18 21,13"/></svg>{{ "Potten" if potten_aan|default(true) else "Belegd" }}</div>
       <div class="klein" id="belegd">&euro; 0,00</div>
       <div class="bij" id="belegdBij" hidden></div>
       <div class="bij" id="belegdBijDalpot" hidden></div>
-    </a>
+    {% if potten_aan|default(true) %}</a>{% else %}</div>{% endif %}
     <a class="kaart reservekaart" id="kaartReserve" href="/afgeroomd" title="Bekijk de verdeling van je afgeroomde winst">
       <div class="etiket ph-reservekop">Afgeroomd <span class="ph-naarpagina">bekijk &rsaquo;</span></div>
       <div id="reserveRijen"></div>
@@ -903,10 +903,12 @@ a.reservekaart:hover { border-color: rgba(247,147,26,.55); }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9v-6h6v6h2.5a1 1 0 0 0 1-1v-9"/></svg>
     Dashboard
   </a>
+{% if potten_aan|default(true) %}
   <a href="/potten">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3,13 12,18 21,13"/></svg>
     Potten
   </a>
+{% endif %}
   <a href="/afgeroomd">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="6.5" ry="2.5"/><path d="M5.5 6.5v4c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-4"/><path d="M5.5 10.5v4c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-4"/><path d="M5.5 14.5v3c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-3"/></svg>
     Afgeroomd
@@ -945,6 +947,7 @@ a.reservekaart:hover { border-color: rgba(247,147,26,.55); }
     }).format(koers);
   }
 
+  var POTTEN_AAN = {{ "true" if potten_aan|default(true) else "false" }};
   var el = {};
   ["leeft", "leeftTekst", "totaal", "totaalResultaat", "totaalBij", "cash", "cashBij", "cashBijDalpot", "belegd", "belegdBij", "belegdBijDalpot",
    "lijst",
@@ -1105,14 +1108,21 @@ a.reservekaart:hover { border-color: rgba(247,147,26,.55); }
     el.cash.textContent = geld.format(pf.cash || 0);
     tekenReserve(pf.reserve_verdeling || { BTC: pf.reserve || 0 }, pf.reserve_actief || "BTC");
 
-    // Potten-kaart: pot + dalpot samen, inclusief de cash die in die potten zit
-    var potTotaal = (pot.cash || 0) + (pot.belegd || 0);
-    var dalpotTotaal = (dalpot.cash || 0) + (dalpot.belegd || 0);
-    el.belegd.textContent = geld.format(potTotaal + dalpotTotaal);
-    el.belegdBij.hidden = false;
-    el.belegdBij.textContent = "Pot " + geld.format(potTotaal);
-    el.belegdBijDalpot.hidden = false;
-    el.belegdBijDalpot.textContent = "Dalpot " + geld.format(dalpotTotaal);
+    if (POTTEN_AAN) {
+      // Potten-kaart: pot + dalpot samen, inclusief de cash die in die potten zit
+      var potTotaal = (pot.cash || 0) + (pot.belegd || 0);
+      var dalpotTotaal = (dalpot.cash || 0) + (dalpot.belegd || 0);
+      el.belegd.textContent = geld.format(potTotaal + dalpotTotaal);
+      el.belegdBij.hidden = false;
+      el.belegdBij.textContent = "Pot " + geld.format(potTotaal);
+      el.belegdBijDalpot.hidden = false;
+      el.belegdBijDalpot.textContent = "Dalpot " + geld.format(dalpotTotaal);
+    } else {
+      // Potten staan uit: deze kaart toont wat er in de hoofdlijst belegd is
+      el.belegd.textContent = geld.format(pf.belegd || 0);
+      el.belegdBij.hidden = true;
+      el.belegdBijDalpot.hidden = true;
+    }
     el.cashBij.hidden = true;
     el.cashBijDalpot.hidden = true;
 

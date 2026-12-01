@@ -14,6 +14,12 @@ app = Flask(
 )
 
 
+@app.context_processor
+def demo_potten():
+    # Zelfde als de echte bot met potten uit; zet DEMO_POTTEN=1 om ze te tonen.
+    return {"potten_aan": os.environ.get("DEMO_POTTEN", "0") == "1"}
+
+
 @app.route("/sw.js")
 def service_worker():
     return send_from_directory(app.static_folder, "sw.js")

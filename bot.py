@@ -710,6 +710,13 @@ def handelscash(vrij_cash, state=None):
     return max(0.0, vrij_cash - afgezonderd)
 
 
+def potten_aan(config=None):
+    """Pot en dalpot aan of uit (global_settings.potten_aan, standaard aan).
+    Uit: de potten kiezen en kopen niets, en verdwijnen uit dashboard, Telegram en mail."""
+    config = config or laad_config()
+    return bool(config.get("global_settings", {}).get("potten_aan", True))
+
+
 def inleg_bodem(coin, budget, config=None, state=None):
     """Geeft (ingelegd, plafond, op_slot) terug voor deze munt.
 
@@ -1090,6 +1097,13 @@ HOOFD_KEYBOARD = [
     [{"text": "🛒 HANDELEN"}, {"text": "⏯️ PAUZE / HERVAT"}],
 ]
 
+def hoofd_keyboard():
+    """Het hoofdmenu; zonder de knoppen POT en DALPOT als de potten uit staan."""
+    if potten_aan():
+        return HOOFD_KEYBOARD
+    return [rij for rij in HOOFD_KEYBOARD if not any(k["text"] in ("🧪 POT", "📉 DALPOT") for k in rij)]
+
+
 TERUG_KEYBOARD = [[{"text": "🔙 Terug naar Menu"}]]
 
 HANDEL_KEYBOARD = [
@@ -1333,7 +1347,7 @@ def send_telegram_message(text, include_keyboard=False, custom_keyboard=None):
         text = text[:TELEGRAM_MAX_LENGTE - 20] + "\n\n… (ingekort)"
     payload = {"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "Markdown"}
 
-    toetsenbord = custom_keyboard or (HOOFD_KEYBOARD if include_keyboard else None)
+    toetsenbord = custom_keyboard or (hoofd_keyboard() if include_keyboard else None)
     if toetsenbord:
         # Knoppen blijven staan; anders verdwijnt een submenu na één tik.
         payload["reply_markup"] = {
@@ -1421,12 +1435,12 @@ def stuur_email_rapport():
             f"Datum: {nu_nl().strftime('%d-%m-%Y %H:%M:%S')}\n\n"
             f"KAPITAAL\n"
             f"Vrije cash:              € {echt_vrij:>10,.2f}\n"
-            f"Gereserveerd voor pot:   € {pot['cash']:>10,.2f}\n\n"
-            f"VERDELING\n"
+            + (f"Gereserveerd voor pot:   € {pot['cash']:>10,.2f}\n" if potten_aan() else "")
+            + f"\nVERDELING\n"
             f"Belegd:                  € {totaal_belegd:>10,.2f}\n"
             f"{reserve_label(balans, tickers) + ':':<25}€ {btc_waarde:>10,.2f}\n"
-            f"Belegd in pot:           € {pot_belegd:>10,.2f}\n"
-            f"----------------------------------------\n"
+            + (f"Belegd in pot:           € {pot_belegd:>10,.2f}\n" if potten_aan() else "")
+            + f"----------------------------------------\n"
             f"TOTALE WAARDE:           € {totaal_portfolio:>10,.2f}\n"
             f"----------------------------------------\n\n"
             f"POSITIES OVERZICHT:\n" + "\n".join(positie_regels) + "\n"
@@ -2090,6 +2104,8 @@ def check_pot_kopen():
         return
     try:
         config = laad_config()
+        if not potten_aan(config):
+            return
         pot_coins = {c: i for c, i in config.get("pot_coins", {}).items() if i.get("active", True)}
         if not pot_coins:
             return
@@ -2460,6 +2476,8 @@ def kies_pot_munten(handmatig=False):
         return
     try:
         config = laad_config()
+        if not potten_aan(config):
+            return
         gs = config.get("global_settings", {})
         if not gs.get("pot_auto_kiezen", True):
             if handmatig:
@@ -2640,6 +2658,8 @@ def kies_dalpot_munten(handmatig=False):
         return
     try:
         config = laad_config()
+        if not potten_aan(config):
+            return
         gs = config.get("global_settings", {})
         if not gs.get("dalpot_auto_kiezen", True):
             return
@@ -4640,18 +4660,19 @@ def cmd_overzicht():
         dalpot_belegd = dalpot["belegd"]
         totaal = vrij_cash + totaal_belegd + btc_waarde + pot_belegd + dalpot_belegd
 
+        aan = potten_aan()
         bericht = (
             f"💼 *OVERZICHT*\n\n"
             f"💰 *Kapitaal*\n"
             f"• Vrije cash: {euro(echt_vrij)}\n"
-            f"• Gereserveerd voor pot: {euro(pot_cash)}\n"
-            f"• Gereserveerd voor dalpot: {euro(dalpot_cash)}\n\n"
-            f"📊 *Verdeling*\n"
+            + (f"• Gereserveerd voor pot: {euro(pot_cash)}\n"
+               f"• Gereserveerd voor dalpot: {euro(dalpot_cash)}\n" if aan else "")
+            + f"\n📊 *Verdeling*\n"
             f"• Belegd: {euro(totaal_belegd)}\n"
             f"• {reserve_label()}: {euro(btc_waarde)}\n"
-            f"• Belegd in pot: {euro(pot_belegd)}\n"
-            f"• Belegd in dalpot: {euro(dalpot_belegd)}\n\n"
-            f"▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔\n"
+            + (f"• Belegd in pot: {euro(pot_belegd)}\n"
+               f"• Belegd in dalpot: {euro(dalpot_belegd)}\n" if aan else "")
+            + f"\n▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔\n"
             f"💼 Totale waarde: {euro(totaal)}"
         )
         send_telegram_message(bericht, include_keyboard=True)
@@ -4661,6 +4682,9 @@ def cmd_overzicht():
 
 
 def cmd_pot_status():
+    if not potten_aan():
+        send_telegram_message("🧪 *Pot en dalpot staan uit.*", include_keyboard=True)
+        return
     try:
         pot = verzamel_pot()
         if not pot["posities"] and pot["cash"] <= 0:
@@ -4706,6 +4730,9 @@ def cmd_pot_status():
 
 def cmd_dalpot_status():
     """Stand van de dalpot. Alleen lezen; storten en opnemen gaat via Beheren op de site."""
+    if not potten_aan():
+        send_telegram_message("📉 *Pot en dalpot staan uit.*", include_keyboard=True)
+        return
     try:
         dalpot = verzamel_dalpot()
         regels = []
@@ -4884,16 +4911,19 @@ def _actie_pauze_wissel():
 
 
 def cmd_help():
+    aan = potten_aan()
     send_telegram_message(
         "ℹ️ *Wat kan ik hier?*\n\n"
-        "📊 *Live dashboard*: totale waarde, cash, potten, afgeroomd en je munten\n"
-        "💼 *Overzicht*: saldo en winst\n"
-        "🧪 *Pot* en 📉 *Dalpot*: wat erin zit, storten, opnemen en munten beheren\n"
-        "💎 *Afgeroomd*: je reserve per munt en welke de volgende is\n"
+        + ("📊 *Live dashboard*: totale waarde, cash, potten, afgeroomd en je munten\n" if aan else
+           "📊 *Live dashboard*: totale waarde, cash, afgeroomd en je munten\n")
+        + "💼 *Overzicht*: saldo en winst\n"
+        + ("🧪 *Pot* en 📉 *Dalpot*: wat erin zit, storten, opnemen en munten beheren\n" if aan else "")
+        + "💎 *Afgeroomd*: je reserve per munt en welke de volgende is\n"
         "🔍 *Munt opzoeken*: staat een munt op Bitvavo? Ook als `/zoek BTC`\n"
         "🛒 *Handelen*: aanvullen, afromen en munten beheren\n"
         "⏯️ *Pauze / Hervat*: alles stilzetten of weer aanzetten\n\n"
-        "_Losse commando's: /status /overzicht /pot /dalpot /afgeroomd /zoek /pauze /uitschieters /proef /mail /menu_",
+        + ("_Losse commando's: /status /overzicht /pot /dalpot /afgeroomd /zoek /pauze /uitschieters /proef /mail /menu_" if aan else
+           "_Losse commando's: /status /overzicht /afgeroomd /zoek /pauze /uitschieters /proef /mail /menu_"),
         include_keyboard=True,
     )
 
@@ -4920,6 +4950,12 @@ def cmd_handelen_menu():
         f"• 📊 Doelen op volatiliteit: `{'ja' if gs.get('volatiliteit_schaal', True) else 'nee'}`\n"
         f"• 🧾 Handelsfee: `{gs.get('fee_pct', STANDAARD_FEE_PCT)}%`\n"
         f"• ⏱️ Check Interval: `{gs.get('poll_interval_seconds', 10)}s`\n\n"
+    )
+    if not potten_aan(config):
+        bericht += "_Hoofdlijst: de bot koopt nooit uit zichzelf, alleen op jouw knop._"
+        send_telegram_message(bericht, custom_keyboard=HANDEL_KEYBOARD)
+        return
+    bericht += (
         f"🧪 *Pot*\n"
         f"• Zelf munten kiezen: `{'ja' if gs.get('pot_auto_kiezen', True) else 'nee'}`\n"
         f"• Max. aantal pot-munten: `{gs.get('pot_max_munten', STANDAARD_POT_MAX_MUNTEN)}`\n"
@@ -5362,8 +5398,12 @@ LOGIN_VRIJE_ENDPOINTS = {"login", "service_worker"}
 
 @app.context_processor
 def demo_vlag():
-    """Maakt demo_modus beschikbaar in alle pagina's, voor het DEMO-label."""
-    return {"demo_modus": DEMO_MODUS}
+    """Maakt demo_modus (DEMO-label) en potten_aan (pot/dalpot tonen) beschikbaar in alle pagina's."""
+    try:
+        aan = potten_aan()
+    except Exception:
+        aan = True
+    return {"demo_modus": DEMO_MODUS, "potten_aan": aan}
 
 
 @app.before_request
@@ -6317,6 +6357,8 @@ def rendement_pagina():
 
 @app.route("/potten")
 def potten_pagina():
+    if not potten_aan():
+        return redirect(url_for("dashboard"))
     return render_template("potten.html")
 
 

@@ -460,9 +460,9 @@ html[data-thema="licht"] .sprongbalk { background: rgba(243,245,248,.92); }
 
   <div class="ph-tabbalk" role="tablist" aria-label="Onderdeel kiezen">
     <button type="button" role="tab" class="ph-tab hoofdlijst" id="knop-hoofdlijst" aria-controls="tab-hoofdlijst" aria-selected="true">Hoofdlijst</button>
-    <button type="button" role="tab" class="ph-tab pot" id="knop-pot" aria-controls="tab-pot" aria-selected="false" tabindex="-1">Pot</button>
-    <button type="button" role="tab" class="ph-tab dalpot" id="knop-dalpot" aria-controls="tab-dalpot" aria-selected="false" tabindex="-1">Dalpot</button>
-    <button type="button" role="tab" class="ph-tab instellingen" id="knop-instellingen" aria-controls="tab-instellingen" aria-selected="false" tabindex="-1">Instellingen</button>
+{% if potten_aan|default(true) %}    <button type="button" role="tab" class="ph-tab pot" id="knop-pot" aria-controls="tab-pot" aria-selected="false" tabindex="-1">Pot</button>
+{% endif %}{% if potten_aan|default(true) %}    <button type="button" role="tab" class="ph-tab dalpot" id="knop-dalpot" aria-controls="tab-dalpot" aria-selected="false" tabindex="-1">Dalpot</button>
+{% endif %}    <button type="button" role="tab" class="ph-tab instellingen" id="knop-instellingen" aria-controls="tab-instellingen" aria-selected="false" tabindex="-1">Instellingen</button>
   </div>
 
   <div class="banner" id="banner" {% if not verwerkt %}hidden{% endif %}>
@@ -567,7 +567,7 @@ html[data-thema="licht"] .sprongbalk { background: rgba(243,245,248,.92); }
 
 </div>
   </section>
-  <section class="ph-tabblad" id="tab-pot" role="tabpanel" aria-labelledby="knop-pot" hidden>
+{% if potten_aan|default(true) %}  <section class="ph-tabblad" id="tab-pot" role="tabpanel" aria-labelledby="knop-pot" hidden>
 <div class="paneel tema-pot" id="sec-pot" data-sectie="pot">
     <div class="paneelkop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.3L4.7 18.8A1.6 1.6 0 0 0 6.1 21h11.8a1.6 1.6 0 0 0 1.4-2.2L14 9.3V3"/><line x1="7.6" y1="15" x2="16.4" y2="15"/></svg>Pot</div>
 
@@ -659,7 +659,7 @@ html[data-thema="licht"] .sprongbalk { background: rgba(243,245,248,.92); }
 
 </div>
   </section>
-  <section class="ph-tabblad" id="tab-dalpot" role="tabpanel" aria-labelledby="knop-dalpot" hidden>
+{% endif %}{% if potten_aan|default(true) %}  <section class="ph-tabblad" id="tab-dalpot" role="tabpanel" aria-labelledby="knop-dalpot" hidden>
 <div class="paneel tema-dalpot" id="sec-dalpot" data-sectie="dalpot">
     <div class="paneelkop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,7 9,13 13,9 21,17"/><polyline points="21,11 21,17 15,17"/></svg>Dalpot</div>
 
@@ -732,8 +732,8 @@ html[data-thema="licht"] .sprongbalk { background: rgba(243,245,248,.92); }
 
 </div>
   </section>
-  <section class="ph-tabblad ph-instellingen" id="tab-instellingen" role="tabpanel" aria-labelledby="knop-instellingen" hidden>
-  <div class="paneel tema-pot" id="sec-pot-instellingen">
+{% endif %}  <section class="ph-tabblad ph-instellingen" id="tab-instellingen" role="tabpanel" aria-labelledby="knop-instellingen" hidden>
+{% if potten_aan|default(true) %}  <div class="paneel tema-pot" id="sec-pot-instellingen">
     <div class="paneelkop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.3L4.7 18.8A1.6 1.6 0 0 0 6.1 21h11.8a1.6 1.6 0 0 0 1.4-2.2L14 9.3V3"/><line x1="7.6" y1="15" x2="16.4" y2="15"/></svg>Pot</div>
 
     <div class="actierij">
@@ -792,7 +792,7 @@ html[data-thema="licht"] .sprongbalk { background: rgba(243,245,248,.92); }
     </form>
   </div>
 
-  <div class="paneel tema-dalpot" id="sec-dalpot-instellingen">
+{% endif %}{% if potten_aan|default(true) %}  <div class="paneel tema-dalpot" id="sec-dalpot-instellingen">
     <div class="paneelkop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,7 9,13 13,9 21,17"/><polyline points="21,11 21,17 15,17"/></svg>Dalpot</div>
 
     <div class="actierij">
@@ -835,7 +835,7 @@ html[data-thema="licht"] .sprongbalk { background: rgba(243,245,248,.92); }
     </form>
   </div>
 
-  <div class="paneel tema-hoofdlijst" id="sec-afgeroomd-instelling">
+{% endif %}  <div class="paneel tema-hoofdlijst" id="sec-afgeroomd-instelling">
     <div class="paneelkop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M2.5 3h2.4l2.4 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 7H6"/></svg>Afgeroomde winst</div>
 
     <div class="actierij">
@@ -893,10 +893,12 @@ html[data-thema="licht"] .sprongbalk { background: rgba(243,245,248,.92); }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9v-6h6v6h2.5a1 1 0 0 0 1-1v-9"/></svg>
     Dashboard
   </a>
+{% if potten_aan|default(true) %}
   <a href="/potten">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3,13 12,18 21,13"/></svg>
     Potten
   </a>
+{% endif %}
   <a href="/afgeroomd">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="6.5" ry="2.5"/><path d="M5.5 6.5v4c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-4"/><path d="M5.5 10.5v4c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-4"/><path d="M5.5 14.5v3c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-3"/></svg>
     Afgeroomd
